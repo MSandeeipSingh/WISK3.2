@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Add Liquor Brand</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .form-container {
+      max-width: 850px;
+      margin: 3rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #343a40;
+      font-weight: 700;
+      margin-bottom: 2rem;
+    }
+
+    .size-block {
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      background-color: #fafafa;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .size-header {
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="form-container">
+  <h2>Add Liquor Brand</h2>
+  <form th:action="@{/admin/save-brand}" method="post" th:object="${brand}" novalidate>
+
+    <!-- Brand Name -->
+    <div class="mb-4">
+      <label for="brandName" class="form-label fw-semibold">Brand Name</label>
+      <input type="text" id="brandName" th:field="*{name}" class="form-control" placeholder="Enter brand name" required />
+    </div>
+     <div class="mb-4">
+      <label for="brandCode" class="form-label fw-semibold">Brand Code</label>
+      <input type="text" id="brandCode" th:field="*{brandCode}" class="form-control" placeholder="Enter brand Code" required />
+    </div>
+
+    <!-- Brand Sizes Loop -->
+    <div th:each="size, iterStat : *{sizes}" class="size-block">
+      <h4 class="size-header">Size [[${iterStat.index + 1}]]</h4>
+
+      <div class="mb-3">
+        <label class="form-label">Size (e.g., 180ml, 750ml)</label>
+        <input type="text" th:field="*{sizes[__${iterStat.index}__].size}" class="form-control" placeholder="Enter size" required />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Issue Price (₹)</label>
+        <input type="number" step="0.01" min="0" th:field="*{sizes[__${iterStat.index}__].issueprice}" class="form-control" required />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">MRP Roundoff (₹)</label>
+        <input type="number" step="0.01" min="0" th:field="*{sizes[__${iterStat.index}__].mrpround}" class="form-control" required />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Special Margin (₹)</label>
+        <input type="number" step="0.01" min="0" th:field="*{sizes[__${iterStat.index}__].splmargin}" class="form-control" required />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">TDS (₹)</label>
+        <input type="number" step="0.01" min="0" th:field="*{sizes[__${iterStat.index}__].tds}" class="form-control" required />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Number of Bottles</label>
+        <input type="number" min="1" th:field="*{sizes[__${iterStat.index}__].noOfBottles}" class="form-control" required />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Total Price (₹)</label>
+        <input type="number" step="0.01" min="0" th:field="*{sizes[__${iterStat.index}__].totalPrice}" class="form-control" readonly />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Issue MRP (Auto) (₹)</label>
+        <input type="number" step="0.01" min="0" th:field="*{sizes[__${iterStat.index}__].issueMRP}" class="form-control" readonly />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">MRP per Bottle (Manual Entry) (₹)</label>
+        <input type="number" step="0.01" min="0" th:field="*{sizes[__${iterStat.index}__].mrPrice}" class="form-control" required />
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <button type="submit" class="btn btn-primary w-100">Save Brand</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  document.addEventListener('input', function (e) {
+    if (e.target.closest('.size-block')) {
+      const block = e.target.closest('.size-block');
+
+      const totalInput      = block.querySelector('[name$=".totalPrice"]');
+      const bottlesInput    = block.querySelector('[name$=".noOfBottles"]');
+      const issuePriceInput = block.querySelector('[name$=".issueprice"]');
+      const tdsInput        = block.querySelector('[name$=".tds"]');
+      const mrpRoundInput   = block.querySelector('[name$=".mrpround"]');
+      const splMarginInput  = block.querySelector('[name$=".splmargin"]');
+      const issueMRPInput   = block.querySelector('[name$=".issueMRP"]');
+
+      const bottles    = parseInt(bottlesInput?.value) || 0;
+      const tds        = parseFloat(tdsInput?.value) || 0;
+      const mrpRound   = parseFloat(mrpRoundInput?.value) || 0;
+      const splMargin  = parseFloat(splMarginInput?.value) || 0;
+      let issuePrice   = parseFloat(issuePriceInput?.value) || 0;
+
+      // Total price = issuePrice + tds + mrpRound + splMargin
+      const totalPrice = issuePrice + tds + mrpRound + splMargin;
+      if (totalInput) {
+        totalInput.value = totalPrice.toFixed(2);
+      }
+
+      // issueMRP = totalPrice / noOfBottles
+      if (issueMRPInput && bottles > 0) {
+        const issueMRP = totalPrice / bottles;
+        issueMRPInput.value = issueMRP.toFixed(2);
+      } else if (issueMRPInput) {
+        issueMRPInput.value = "0.00";
+      }
+    }
+  });
+</script>
+
+
+
+
+</body>
+</html>

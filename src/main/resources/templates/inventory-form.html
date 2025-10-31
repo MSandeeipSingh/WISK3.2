@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Take Inventory</title>
+</head>
+<body>
+    <h2>Take Inventory</h2>
+    <p>Date: <span th:text="${today}"></span></p>
+
+    <div th:each="brand : ${brands}">
+        <h3 th:text="${brand.name}"></h3>
+        <ul>
+            <li th:each="size : ${brand.sizes}">
+                <form th:action="@{/bar/inventory/save}" method="post" style="margin-bottom:20px;">
+                    <input type="hidden" name="userId" th:value="${userId}" />
+                    <input type="hidden" name="brandSizeId" th:value="${size.id}" />
+
+                    <div>
+                        Size: <span th:text="${size.size}"></span> ml<br/>
+                        Purchase Price: ₹<span th:text="${size.purchasePrice}"></span><br/>
+                        MRP: ₹<span th:text="${size.mrp}"></span><br/><br/>
+
+                        <!-- Opening Stock Auto-Filled -->
+                        Opening:
+                        <input type="number" name="openingStock"
+                               th:value="${openingStockMap[${size.id}]}" required/><br/>
+
+                        <!-- Received & Closing Stock -->
+                        Received:
+                        <input type="number" name="receivedStock" required/><br/>
+
+                        Closing:
+                        <input type="number" name="closingStock" required/><br/><br/>
+
+                        <button type="submit">Save</button>
+                    </div>
+                </form>
+            </li>
+        </ul>
+    </div>
+</body>
+</html>

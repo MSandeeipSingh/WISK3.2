@@ -1,0 +1,19 @@
+<h2>Set Selling Price for Brands</h2>
+
+<div th:each="brand : ${brands}">
+    <h3 th:text="${brand.name}"></h3>
+    <ul>
+        <li th:each="size : ${brand.sizes}">
+            Size: <span th:text="${size.size}"></span>,
+            Purchase: ₹<span th:text="${size.purchasePrice}"></span>,
+            MRP: ₹<span th:text="${size.mrp}"></span>,
+
+            <form th:action="@{/bar/save-price}" method="post" style="display:inline;">
+                <input type="hidden" name="brandSizeId" th:value="${size.id}" />
+                <input type="hidden" name="userId" th:value="${userId}" />
+                Selling Price: <input type="number" name="sellingPrice" required />
+                <button type="submit">Save</button>
+            </form>
+        </li>
+    </ul>
+</div>
